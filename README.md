@@ -18,13 +18,15 @@ jconsole 是一个非常好用的工具，可以方便的查看虚拟机的各�
 
 | 目录                                   | 说明                                 |
 |----------------------------------------|--------------------------------------|
-| [java-backend](java-backend/README.md) | 后端组件，最终交付的 jar             |
+| java-backend                           | 后端组件，最终交付的 jar，尚未开始   |
 | [frontend](frontend/README.md)         | Vue 前端，构建产物打包进后端 jar     |
 | [demo](demo/README.md)                 | 演示项目，像真实的主项目一样引入组件 |
 
 依赖关系：`frontend` 的构建产物 → `java-backend` 的 jar → `demo`
 
 ## 快速开始
+
+> 后端正在重写，下面的命令目前不能用。可以先运行使用模拟数据的前端，见[前端说明](frontend/README.md)。
 
 需要 JDK 17 和 Maven，在根目录执行：
 
