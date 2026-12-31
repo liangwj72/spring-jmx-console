@@ -1,7 +1,6 @@
 /** 模拟后端：数据是活的，执行操作会真正改变属性 */
 import {
   SUMMARY_LENGTH,
-  type Api,
   type AttributeInfo,
   type Editor,
   type Input,
@@ -12,6 +11,9 @@ import {
   type Session,
   type Value,
 } from './types'
+import { jvm, jvmApi } from './mock-jvm'
+import { MOCK_USER, withLogin } from './mock-login'
+import { clearRequests, readRequests } from './mock-requests'
 
 // ---------- 模拟的 Java 对象 ----------
 
@@ -338,20 +340,22 @@ for (let i = 1; i <= 32; i++) {
 
 const usage = (used: number, max = 6442450944) =>
   new Bean('MemoryUsage', { init: long(402653184), used: long(used), committed: long(83886080), max: long(max) })
-let heapUsed = 24163664
 define('java.lang:type=Memory', 'sun.management.MemoryImpl', 'JVM 内存', true)
-  .attr('HeapMemoryUsage', 'CompositeData', '堆内存', () => usage((heapUsed += 81920)))
+  .attr('HeapMemoryUsage', 'CompositeData', '堆内存', () => usage(jvm.heapUsed()))
   .attr('NonHeapMemoryUsage', 'CompositeData', '非堆内存', () => usage(52751568, -1))
   .attr('ObjectPendingFinalizationCount', 'int', '待终结对象数', () => int(0))
   .attr('Verbose', 'boolean', '是否输出 GC 日志', () => false, () => {})
   .op('gc', 'void', '执行垃圾回收', [], () => {
-    heapUsed = 13201408
+    jvm.gc()
   })
 define('java.lang:type=Runtime', 'sun.management.RuntimeImpl', '运行时信息，没有操作', true)
   .attr('VmName', 'String', '虚拟机', () => 'OpenJDK 64-Bit Server VM')
   .attr('Uptime', 'long', '运行时长，毫秒', () => long(Math.round(performance.now())))
   .attr('InputArguments', 'String[]', 'VM 参数', () => ['-Xmx512m', '-Ddb.password=******'])
   .attr('BootClassPath', 'String', '引导类路径', () => new Failure('java.lang.UnsupportedOperationException: Boot class path mechanism is not supported'))
+define('java.lang:type=ClassLoading', 'sun.management.ClassLoadingImpl', '类加载', true)
+  .attr('LoadedClassCount', 'int', '已加载的类', () => int(jvm.classes()))
+  .attr('Verbose', 'boolean', '是否输出类加载日志', () => jvm.verbose, (v) => (jvm.verbose = v))
 define('java.lang:type=MemoryPool,name=Metaspace', 'sun.management.MemoryPoolImpl', '元空间', true).attr('Usage', 'CompositeData', '使用量', () => usage(37448368, -1))
 define('java.lang:type=MemoryPool,name=G1 Eden Space', 'sun.management.MemoryPoolImpl', '新生代', true).attr('Usage', 'CompositeData', '使用量', () => usage(4194304, -1))
 define('java.nio:type=BufferPool,name=direct', 'sun.management.ManagementFactoryHelper$1', '直接内存', true).attr('Count', 'long', '缓冲区数量', () => long(3))
@@ -359,11 +363,13 @@ define('java.nio:type=BufferPool,name=direct', 'sun.management.ManagementFactory
 // ---------- 接口 ----------
 
 export const mockSession: Session = {
+  user: MOCK_USER,
   application: 'demo-web-app',
   host: 'demo-7c9f-x2x8k',
   pid: 1,
   readOnly: false,
   springJmxEnabled: true,
+  requestLogUnavailable: null,
 }
 
 function find(name: string): MockBean {
@@ -375,7 +381,17 @@ const checkWritable = () => {
   if (mockSession.readOnly) throw new Error('当前是只读模式')
 }
 
-export const mockApi: Api = {
+export const mockApi = withLogin({
+  ...jvmApi,
+  async requests(after) {
+    await sleep(60)
+    return readRequests(after)
+  },
+  async clearRequests() {
+    await sleep(60)
+    checkWritable()
+    clearRequests()
+  },
   async session() {
     return { ...mockSession }
   },
@@ -449,4 +465,4 @@ export const mockApi: Api = {
   async unsubscribe(subscription) {
     subscriptions.delete(subscription)
   },
-}
+})

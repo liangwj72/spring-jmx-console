@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, reactive, ref, watch } from 'vue'
-import { api } from '../api'
+import { api, loginRequired } from '../api'
 import type { AttributeInfo, Input, MBeanDetail, Value } from '../api/types'
 import { clock, inputFromValue, messageOf, validate } from '../inputs'
 import ValueInput from './ValueInput.vue'
@@ -156,7 +156,7 @@ function editWriteOnly(a: AttributeInfo) {
 let timer: ReturnType<typeof setInterval> | undefined
 watch(interval, (seconds) => {
   clearInterval(timer)
-  if (seconds) timer = setInterval(read, seconds * 1000)
+  if (seconds) timer = setInterval(() => loginRequired.value || read(), seconds * 1000)
 })
 onBeforeUnmount(() => {
   closed = true

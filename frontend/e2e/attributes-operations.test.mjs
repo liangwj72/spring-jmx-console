@@ -1,5 +1,5 @@
 // 属性显示、编辑、变化标记和操作执行
-import { BASE, dir, finish, launch, ok, step } from './common.mjs'
+import { BASE, demo, dir, finish, launch, ok, step } from './common.mjs'
 
 const b = await launch()
 const p = await b.newPage({ viewport: { width: 1440, height: 900 } })
@@ -129,14 +129,14 @@ await step('只看变化', async () => {
   await p.getByLabel('只看变化').uncheck()
 })
 await step('只读和未开启', async () => {
-  await p.getByLabel('只读模式').check()
+  await demo(p, '只读模式')
   await p.locator('.tag').waitFor()
   ok('只读禁用编辑', await at('Enabled').getByRole('button', { name: '编辑' }).isDisabled())
-  await p.getByLabel('只读模式').uncheck()
-  await p.getByLabel('未开启 JMX').check()
+  await demo(p, '只读模式', false)
+  await demo(p, '未开启 JMX')
   await p.locator('.warn-notice').waitFor()
   ok('未开启提示', true)
-  await p.getByLabel('未开启 JMX').uncheck()
+  await demo(p, '未开启 JMX', false)
 })
 await p.setViewportSize({ width: 1280, height: 720 })
 await p.screenshot({ path: dir + '3.png' })

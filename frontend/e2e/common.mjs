@@ -10,7 +10,28 @@ export const dir = fileURLToPath(new URL('./screenshots/', import.meta.url))
 mkdirSync(dir, { recursive: true })
 
 /** 使用本机安装的 Chrome，不另外下载浏览器 */
-export const launch = (options = {}) => chromium.launch({ channel: 'chrome', ...options })
+/** 默认已登录；login: false 时从登录页开始 */
+export async function launch({ login = true, ...options } = {}) {
+  const browser = await chromium.launch({ channel: 'chrome', ...options })
+  if (!login) return browser
+  for (const create of ['newPage', 'newContext']) {
+    const original = browser[create].bind(browser)
+    browser[create] = async (o) => {
+      const target = await original(o)
+      await target.addInitScript(() => localStorage.setItem('jmx-console.mock-login', JSON.stringify({ loginAt: Date.now(), lastAccess: Date.now() })))
+      return target
+    }
+  }
+  return browser
+}
+
+/** 操作右上角“模拟数据”菜单中的选项 */
+export async function demo(page, label, on = true) {
+  const menu = page.locator('.demo')
+  await menu.locator('summary').click()
+  await menu.getByLabel(label).setChecked(on)
+  await menu.locator('summary').click()
+}
 
 let bad = 0
 
