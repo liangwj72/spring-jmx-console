@@ -1,32 +1,34 @@
-# Spring JMX Console 后端组件
+# Spring JMX Console Backend Component
 
-最终交付的 jar，由主项目通过 Maven 依赖引入，不能独立运行。引入和配置方法见[根目录的说明](../README.md#在自己的项目中使用)，想直接查看效果时运行 [demo](../demo/README.md)。
+English | [简体中文](README_CN.md)
 
-## 构建
+The jar that is delivered. A host application includes it as a Maven dependency, and it cannot run on its own. For how to add and configure it, see the [root README](../README.md#using-it-in-your-project). To see it in action, run the [demo](../demo/README.md).
 
-需要 JDK 17 以上、Maven 和 Node.js 22.12 以上。不需要先构建其他模块：会自动执行 `npm ci` 和 `npm run build`，把 `frontend` 的产物放进 jar。
+## Building
 
-在**仓库根目录**执行：
+Requires JDK 17+, Maven, and Node.js 22.12+. No other module has to be built first: the build runs `npm ci` and `npm run build` automatically and puts the `frontend` output into the jar.
+
+Run in the **repository root**:
 
 ```bash
-mvn -f java-backend clean install                       # 构建、运行单元测试，并安装到本地 Maven 仓库
-mvn -f java-backend clean install -Dskip.frontend=true  # 跳过前端，不需要 Node.js，jar 中没有页面
+mvn -f java-backend clean install                       # Build, run unit tests, and install to the local Maven repository
+mvn -f java-backend clean install -Dskip.frontend=true  # Skip the frontend; Node.js is not needed, and the jar contains no web pages
 ```
 
-其他模块和本机的其他项目从本地仓库读取组件，所以用 `install`。跳过前端的 jar 也会覆盖本地仓库中的那一份，需要页面时要重新完整构建。
+Use `install` because the other modules, and other projects on your machine, read the component from the local repository. A jar built without the frontend also overwrites the copy there, so run a full build again when you need the web pages.
 
-## 代码说明
+## Code overview
 
-| 包         | 内容                                             |
-|------------|--------------------------------------------------|
-| 根包       | 自动配置，启动和停止控制台                       |
-| `config`   | 配置项                                           |
-| `http`     | HTTP 服务、路由、登录和只读检查                  |
-| `api`      | 各个接口                                         |
-| `security` | 登录会话和登录限速                               |
-| `jvm`      | 概览、内存、线程和定时采样                       |
-| `mbean`    | MBean 的读写、值的转换、通知、脱敏               |
-| `request`  | 接口记录                                         |
-| `json`     | JSON 读写。Gson 在打包时改了包名，不与主项目冲突 |
+| Package | Contents |
+|---|---|
+| Root package | Auto-configuration, starting and stopping the console |
+| `config` | Configuration properties |
+| `http` | HTTP server, routing, login and read-only checks |
+| `api` | The API endpoints |
+| `security` | Login sessions and login rate limiting |
+| `jvm` | Overview, memory, threads, and scheduled sampling |
+| `mbean` | Reading and writing MBeans, value conversion, notifications, redaction |
+| `request` | Request log |
+| `json` | JSON reading and writing. Gson is relocated to a different package at build time so that it does not conflict with the host application |
 
-设计说明见[功能设计](../docs/功能设计.md)。与 Spring Boot 版本有关的测试在 [java-backend-test](../java-backend-test/README.md)。
+For the design, see the [functional design](../docs/功能设计.md) (in Chinese). Tests that depend on the Spring Boot version are in [java-backend-test](../java-backend-test/README.md).

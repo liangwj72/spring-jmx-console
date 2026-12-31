@@ -1,15 +1,17 @@
-# Spring JMX Console 集成测试
+# Spring JMX Console Integration Tests
 
-用打好的组件 jar 启动真实的 Spring Boot 应用做测试，可以切换 Spring Boot 版本。不发布。
+English | [简体中文](README_CN.md)
 
-| 模块 | 主项目的类型 |
+Tests that start real Spring Boot applications with the packaged component jar. The Spring Boot version can be switched. These modules are not published.
+
+| Module | Type of host application |
 |---|---|
-| `java-backend-test` | 使用 `spring-boot-starter-web`，以 Servlet 和非 Web 两种方式启动 |
-| `java-backend-test-plain` | 只有 `spring-boot-starter`，classpath 中没有 Servlet |
+| `java-backend-test` | Uses `spring-boot-starter-web`, started both as a Servlet application and as a non-web application |
+| `java-backend-test-plain` | Only `spring-boot-starter`, with no Servlet on the classpath |
 
-## 运行
+## Running
 
-需要 JDK 17 以上和 Maven。两个模块都依赖 `java-backend`，要先把它安装到本地 Maven 仓库，修改组件后也要重新安装。在**仓库根目录**执行：
+Requires JDK 17+ and Maven. Both modules depend on `java-backend`, so install it to the local Maven repository first, and again after changing the component. Run in the **repository root**:
 
 ```bash
 mvn -f java-backend clean install
@@ -17,7 +19,7 @@ mvn -f java-backend-test clean package
 mvn -f java-backend-test-plain clean package
 ```
 
-- 默认使用 Spring Boot 3.5.16，用 `-Dspring-boot.version=4.2.1` 切换
-- 用全部支持的版本运行：`./test-all.sh`，会自动安装组件
-- 在根目录执行 `mvn clean package` 时，也会用默认版本运行这两个模块，不需要先安装组件
-- 不要用 `mvn test`：测试在 `package` 阶段运行，这样测试的才是打好的 jar
+- Spring Boot 3.5.16 is used by default. Switch with `-Dspring-boot.version=4.2.1`
+- To run with every supported version, use `./test-all.sh`, which installs the component automatically
+- Running `mvn clean package` in the root directory also runs both modules with the default version, without installing the component first
+- Do not use `mvn test`: the tests run in the `package` phase so that they test the packaged jar

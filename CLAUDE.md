@@ -99,6 +99,7 @@ mvn clean package -Dskip.frontend=true   # 只改后端时使用，jar 中没有
 ## 协作方式
 
 - 新页面和较大的改动先讨论方案，确认后再写代码，并把结论写入 `docs/`
+- 各目录的 README 有两份：`README_CN.md` 是中文版，`README.md` 是英文版。修改时只改 `README_CN.md`，可以反复修改；要提交到 git 时，再把改动同步到英文版 `README.md`，两份一起提交
 
 ## 代码约定
 
