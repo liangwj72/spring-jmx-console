@@ -26,6 +26,8 @@ jconsole 是一个非常好用的工具，可以方便的查看虚拟机的各�
 
 依赖关系：`frontend` 的构建产物 → `java-backend` 的 jar → `demo` 和两个测试模块
 
+用 Claude Code 开发本项目时，可用的 skill 见 [skill 使用说明](docs/skill使用说明.md)。
+
 ## 快速开始
 
 需要 JDK 17 以上、Maven 和 Node.js 22.12 以上，在根目录执行：
