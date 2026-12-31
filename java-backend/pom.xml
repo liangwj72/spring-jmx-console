@@ -40,6 +40,12 @@
             <artifactId>spring-boot-autoconfigure</artifactId>
             <scope>provided</scope>
         </dependency>
+        <!-- 只用于接口记录。主项目中没有它时，组件也能启动 -->
+        <dependency>
+            <groupId>jakarta.servlet</groupId>
+            <artifactId>jakarta.servlet-api</artifactId>
+            <scope>provided</scope>
+        </dependency>
         <!-- 生成配置项的 IDE 提示 -->
         <dependency>
             <groupId>org.springframework.boot</groupId>

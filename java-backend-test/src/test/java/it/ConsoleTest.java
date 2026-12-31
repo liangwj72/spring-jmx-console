@@ -5,7 +5,6 @@ import static org.junit.jupiter.api.Assertions.*;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.PrintStream;
-import java.net.CookieManager;
 import java.net.InetAddress;
 import java.net.ServerSocket;
 import java.net.URI;
@@ -26,57 +25,11 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 import org.springframework.boot.SpringBootVersion;
 import org.springframework.boot.WebApplicationType;
-import org.springframework.boot.builder.SpringApplicationBuilder;
-import org.springframework.context.ConfigurableApplicationContext;
 
 import com.liangwj.spring.jmxConsole.JmxConsoleLifecycle;
 
 /** 在真实的 Spring Boot 应用中测试组件，每个支持的 Boot 版本都运行一遍 */
-class ConsoleTest {
-
-    private static final String PASSWORD = "test-password";
-
-    private final HttpClient client = HttpClient.newBuilder().cookieHandler(new CookieManager()).build();
-
-    private static ConfigurableApplicationContext run(WebApplicationType type, String... args) {
-        List<String> all = new ArrayList<>(List.of("--server.port=0", "--spring.application.name=测试应用"));
-        all.addAll(List.of(args));
-        return new SpringApplicationBuilder(TestApp.class).web(type).run(all.toArray(String[]::new));
-    }
-
-    private static String[] console(String... more) {
-        return consoleOnPort("0", more);
-    }
-
-    /** 同一个参数不能传两次，Spring 会用逗号合并它们的值 */
-    private static String[] consoleOnPort(String port, String... more) {
-        List<String> all = new ArrayList<>(List.of("--spring-jmx-console.port=" + port, "--spring-jmx-console.address=127.0.0.1",
-                "--spring-jmx-console.password=" + PASSWORD));
-        all.addAll(List.of(more));
-        return all.toArray(String[]::new);
-    }
-
-    private static int port(ConfigurableApplicationContext context) {
-        return context.getBean(JmxConsoleLifecycle.class).getPort();
-    }
-
-    private HttpResponse<String> get(int port, String path) throws Exception {
-        return client.send(HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + path)).build(), HttpResponse.BodyHandlers.ofString());
-    }
-
-    private HttpResponse<String> post(int port, String path, String body) throws Exception {
-        return send("POST", port, path, body);
-    }
-
-    private HttpResponse<String> send(String method, int port, String path, String body) throws Exception {
-        return client.send(HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + path))
-                .header("Content-Type", "application/json").method(method, HttpRequest.BodyPublishers.ofString(body)).build(),
-                HttpResponse.BodyHandlers.ofString());
-    }
-
-    private HttpResponse<String> login(int port, String password) throws Exception {
-        return post(port, "/api/login", "{\"username\":\"admin\",\"password\":\"" + password + "\"}");
-    }
+class ConsoleTest extends ConsoleTestBase {
 
     @Test
     void 运行的是指定的Boot版本() {
@@ -99,7 +52,8 @@ class ConsoleTest {
             String session = get(port, "/api/session").body();
             assertEquals("{\"user\":\"admin\",\"application\":\"测试应用\",\"host\":\"" + InetAddress.getLocalHost().getHostName()
                     + "\",\"pid\":" + ProcessHandle.current().pid()
-                    + ",\"readOnly\":true,\"springJmxEnabled\":true,\"requestLogUnavailable\":\"接口记录尚未实现\"}", session);
+                    + ",\"readOnly\":true,\"springJmxEnabled\":true,\"requestLogUnavailable\":"
+                    + (type == WebApplicationType.SERVLET ? "null" : "\"主项目不是 Servlet 类型的 Web 项目\"") + "}", session);
 
             assertEquals(204, post(port, "/api/logout", "").statusCode());
             assertEquals(401, get(port, "/api/session").statusCode());

@@ -7,7 +7,7 @@ import java.util.stream.Collectors;
 /** 隐藏密码等敏感内容 */
 public final class Redactor {
 
-    static final String MASK = "******";
+    public static final String MASK = "******";
     private static final String SENSITIVE = "(?:password|passwd|pwd|secret|token|credential|key)";
     private static final Pattern NAME = Pattern.compile(SENSITIVE, Pattern.CASE_INSENSITIVE);
     /** 整行是 名字=值，值中可以有空格 */
@@ -26,7 +26,7 @@ public final class Redactor {
     }
 
     /** 字段或键的名字是否像密码。只叫 key 的字段一般是普通的键 */
-    static boolean isSensitive(String name) {
+    public static boolean isSensitive(String name) {
         return !name.equalsIgnoreCase("key") && NAME.matcher(name).find();
     }
 
@@ -37,6 +37,32 @@ public final class Redactor {
     /** 隐藏系统属性、启动参数这类文本中的敏感内容 */
     public static String scan(String text) {
         return text.lines().map(Redactor::scanLine).collect(Collectors.joining("\n")) + (text.endsWith("\n") ? "\n" : "");
+    }
+
+    /**
+     * 隐藏接口参数值中的敏感内容，例如跳转地址里的 token。
+     * 内容由请求方决定，{@link #scan} 的正则表达式遇到特殊的长文本会很慢，所以这里逐段检查
+     */
+    public static String scanParam(String text) {
+        if (text.indexOf('=') < 0 && !text.contains("://")) return text;
+        StringBuilder result = new StringBuilder(text.length());
+        for (int start = 0; start <= text.length();) {
+            int end = start;
+            int eq = -1;
+            while (end < text.length() && !isSeparator(text.charAt(end))) {
+                if (eq < 0 && text.charAt(end) == '=') eq = end;
+                end++;
+            }
+            if (eq >= 0 && isSensitive(text.substring(start, eq))) result.append(text, start, eq + 1).append(MASK);
+            else result.append(text, start, end);
+            if (end < text.length()) result.append(text.charAt(end));
+            start = end + 1;
+        }
+        return URL_USER.matcher(result).replaceAll("$1" + MASK + "@");
+    }
+
+    private static boolean isSeparator(char c) {
+        return c == '?' || c == '&' || c == ';' || c == '#' || Character.isWhitespace(c);
     }
 
     private static String scanLine(String line) {

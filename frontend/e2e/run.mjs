@@ -11,7 +11,7 @@ const TIMEOUT = 60_000
 /** 也能连接演示项目的测试。其他测试要快进浏览器时间，真实后端的时间不会跟着变化 */
 const DEMO_TESTS = ['attributes-operations', 'json', 'list', 'long-content', 'notifications-metadata', 'result-dialog']
 /** 只能连接演示项目的测试 */
-const DEMO_ONLY = ['demo-jvm']
+const DEMO_ONLY = ['demo-jvm', 'demo-requests']
 
 const args = process.argv.slice(2)
 const demo = args.includes('--demo')
@@ -29,7 +29,7 @@ if (unknown.length) {
   process.exit(1)
 }
 
-/** 返回测试使用的地址和停止方法 */
+/** 返回测试使用的地址和停止方法，连接演示项目时还有演示项目自己的地址 */
 let open
 let server
 if (demo) {
@@ -46,10 +46,10 @@ if (demo) {
   open = async () => ({ url: server.resolvedUrls.local[0], stop() {} })
 }
 
-const execute = (name, url) =>
+const execute = (name, { url, app }) =>
   new Promise((resolve) => {
     const child = spawn(process.execPath, [`${here}${name}.test.mjs`], {
-      env: { ...process.env, E2E_URL: url, ...(demo && { E2E_DEMO: '1', E2E_PASSWORD: PASSWORD }) },
+      env: { ...process.env, E2E_URL: url, ...(demo && { E2E_DEMO: '1', E2E_PASSWORD: PASSWORD, E2E_APP: app }) },
       timeout: TIMEOUT,
     })
     let out = ''
@@ -72,7 +72,7 @@ async function run(name) {
   let target
   try {
     target = await open()
-    return await execute(name, target.url)
+    return await execute(name, target)
   } catch (e) {
     console.log(`失败  ${name}：${e.message}`)
     return false

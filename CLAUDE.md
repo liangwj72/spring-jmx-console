@@ -4,21 +4,22 @@ Web 版 jconsole。它是一个 Spring Boot **组件**（不能独立运行）�
 
 ## 当前状态
 
-项目正在按新方案重写。前端已完成，后端已完成骨架、MBean 和 JVM 状态，下一步是接口记录，顺序见 `docs/功能设计.md` 第 8 节。
+项目正在按新方案重写。计划中的页面和后端接口都已完成，实施顺序见 `docs/功能设计.md` 第 8 节。
 
 - 前端：全部页面已完成，包括登录、概览、内存、线程、MBean、接口记录
 - 前端尚未实现：图表导出 CSV、MBean 数值属性的曲线
-- 后端：除接口记录外都已完成，并与前端联调。接口记录未实现，控制台中不显示它的入口
+- 后端：全部接口已完成，并与前端联调
 
 ## 目录
 
 - `docs/功能设计.md`：功能范围、技术决定、页面、API、安全、实施顺序。开始新功能前先读
 - `docs/MBean界面设计.md`：MBean 页面的显示、编辑和操作规则
 - `docs/JVM页面设计.md`：概览、内存、线程页面的显示和刷新规则
-- `docs/接口记录页面设计.md`：接口记录页面的统计和过滤规则，以及后端的要求和待讨论的问题
+- `docs/接口记录页面设计.md`：接口记录页面的统计和过滤规则，以及后端的做法和已知限制
 - `frontend/`：Vue 3 + TypeScript + Vite
 - `java-backend/`：组件本体。前端产物会打进它的 jar
 - `java-backend-test/`：用打好的组件 jar 启动真实的 Spring Boot 应用做测试，可切换 Boot 版本，不发布
+- `java-backend-test-plain/`：同上，但主项目的 classpath 中没有 Servlet
 - `demo/`：演示应用，像真实主项目一样通过 Maven 依赖引入组件
 - 根 `pom.xml`：只聚合构建各模块，不是 parent
 
@@ -44,7 +45,7 @@ mvn clean package -Dskip.frontend=true   # 只改后端时使用，jar 中没有
 ./test-all.sh                            # 用全部支持的 Boot 版本测试，会把组件安装到本地 Maven 仓库
 ```
 
-不要用 `mvn test` 代替：`java-backend-test` 在 `package` 阶段运行，测试的是打好的 jar。
+不要用 `mvn test` 代替：`java-backend-test` 和 `java-backend-test-plain` 在 `package` 阶段运行，测试的是打好的 jar。
 
 ## 前端约定
 
@@ -72,13 +73,14 @@ mvn clean package -Dskip.frontend=true   # 只改后端时使用，jar 中没有
 - Maven 构建时自动调用 npm 构建前端，可用参数跳过；另建测试模块，用参数切换 Boot 版本
 - 一次返回的内容最多 5 MB，超出后停止展开并写明原因
 - 不自动开启 `spring.jmx.enabled`，只在 MBean 页面提示需要设置 `spring.jmx.enabled=true`
-- 接口记录（未实现）默认开启，只记录请求时间、请求方法、地址、查询参数、状态码、耗时，不记录请求体和响应体
+- 接口记录默认开启，只记录请求时间、请求方法、地址、查询参数、状态码、耗时，不记录请求体和响应体
 - 登录 30 分钟无操作或满 12 小时失效，自动刷新算有操作；连续失败 5 次后等待 30 秒
 
 ## 后端约定
 
 - `jvm` 包负责概览、内存、线程和定时采样
 - `mbean` 包负责 MBean：`ValueConverter` 转换值，`InputType` 决定输入控件并解析提交的内容，`Redactor` 脱敏
+- `request` 包负责接口记录：过滤器在主项目的请求线程中执行，不能抛出自己的异常，不能读取请求体，不能用会反复回溯的正则表达式。只有 `RequestLogFilter` 可以引用 Servlet 的类
 - 只有根包、`config` 和 `api` 可以使用 Spring 的类，日志用 commons-logging 接口，因为主项目不一定有 SLF4J
 - 新接口在 `api` 包中注册到 `Router`，必须选对 `Access`：会改变主项目状态的用 `WRITE`，只读模式会拒绝它
 - 接口返回的 record 与 `types.ts` 对应：`T | null` 直接用，`x?` 标注 `OmitNull`

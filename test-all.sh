@@ -7,6 +7,8 @@ cd "$(dirname "$0")"
 mvn -q -f java-backend clean install "$@"
 for version in 3.0.13 3.5.16 4.0.11 4.2.1; do
     echo "==== Spring Boot $version"
-    mvn -q -f java-backend-test clean verify -Dspring-boot.version=$version
+    for module in java-backend-test java-backend-test-plain; do
+        mvn -q -f $module clean verify -Dspring-boot.version=$version
+    done
 done
 echo "全部通过"

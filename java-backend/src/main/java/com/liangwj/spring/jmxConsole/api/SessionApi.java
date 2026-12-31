@@ -41,7 +41,8 @@ public class SessionApi implements Authenticator {
     private final SessionStore sessions;
     private final LoginLimiter limiter;
 
-    public SessionApi(JmxConsoleProperties properties, Environment environment, int port, SessionStore sessions, LoginLimiter limiter) {
+    public SessionApi(JmxConsoleProperties properties, Environment environment, int port, SessionStore sessions, LoginLimiter limiter,
+            String requestLogUnavailable) {
         this.username = properties.getUsername();
         this.password = properties.getPassword();
         this.sessions = sessions;
@@ -54,7 +55,7 @@ public class SessionApi implements Authenticator {
                 ProcessHandle.current().pid(),
                 properties.isReadOnly(),
                 environment.getProperty("spring.jmx.enabled", Boolean.class, false),
-                "接口记录尚未实现");
+                requestLogUnavailable);
         // Cookie 不区分端口。用 port-forward 同时连接多个 Pod 时地址都是 localhost，名字相同会互相覆盖
         this.cookieName = "JMX_CONSOLE_" + shortHash(host + ":" + port);
     }
