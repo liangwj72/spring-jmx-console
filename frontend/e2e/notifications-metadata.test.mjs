@@ -1,12 +1,12 @@
 // 通知和元数据抽屉
-import { BASE, dir, finish, launch, ok } from './common.mjs'
+import { BASE, dir, finish, isProblem, launch, ok } from './common.mjs'
 
 const b = await launch()
 const p = await b.newPage({ viewport: { width: 1440, height: 900 } })
 p.setDefaultTimeout(5000)
 const logs = []
 p.on('pageerror', (e) => logs.push(String(e)))
-p.on('console', (m) => ['error', 'warning'].includes(m.type()) && logs.push(m.text()))
+p.on('console', (m) => isProblem(m) && logs.push(m.text()))
 
 await p.goto(BASE + '#/mbeans?name=' + encodeURIComponent('demo:type=UserService'))
 const btn = p.locator('.mbean-head').getByRole('button', { name: /^通知/ }),
@@ -40,10 +40,11 @@ await dr.getByRole('button', { name: '订阅', exact: true }).waitFor()
 ok('取消订阅', true)
 await dr.getByRole('button', { name: '关闭' }).click()
 await p.getByRole('button', { name: '元数据' }).click()
+// 真实后端返回完整类名
 ok(
   '元数据含 ObjectName 和重载签名',
   (await dr.innerText()).includes('demo:type=UserService') &&
-    (await dr.innerText()).includes('addUser(String name, int age)'),
+    (await dr.innerText()).replaceAll('java.lang.', '').includes('addUser(String name, int age)'),
 )
 await p.screenshot({ path: dir + 'n2.png' })
 ok('一次只开一个抽屉', (await dr.count()) === 1)

@@ -1,5 +1,5 @@
 // 操作结果弹窗
-import { BASE, dir, finish, launch, ok } from './common.mjs'
+import { BASE, dir, finish, isProblem, launch, ok } from './common.mjs'
 
 const b = await launch()
 
@@ -11,7 +11,7 @@ const p = await c.newPage()
 p.setDefaultTimeout(6000)
 const logs = []
 p.on('pageerror', (e) => logs.push(String(e)))
-p.on('console', (m) => ['error', 'warning'].includes(m.type()) && logs.push(m.text()))
+p.on('console', (m) => isProblem(m) && logs.push(m.text()))
 const hash = '#/mbeans?name=' + encodeURIComponent('demo:type=UserService')
 const run = async (p, n, args = {}) => {
   const o = p.locator(`[data-op="${n}"]`)
@@ -33,7 +33,7 @@ ok(
   (await o.innerText()).includes('user（User）') &&
     (await o.getByRole('button', { name: '执行', exact: true }).isDisabled()),
 )
-o = await run(p, 'getAdmin()')
+o = await run(p, 'findAdmin()')
 await d.waitFor()
 ok('返回 bean 可执行并弹窗', JSON.parse(await t.inputValue()).name === '李四')
 const bx = await d.boundingBox()

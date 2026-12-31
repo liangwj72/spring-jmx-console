@@ -1,4 +1,7 @@
-/** MBean 的值。text 是一行摘要，总是存在；没有下级内容表示后端没有继续展开 */
+/**
+ * MBean 的值。text 是一行摘要，总是存在；没有下级内容表示后端没有继续展开。
+ * omitted 是没有完整展开的原因，例如超过大小上限；因层级太深而没有展开时没有这个字段
+ */
 export type Value =
   | { kind: 'null'; text: string }
   /** length 只在 text 被截断时存在，表示完整长度 */
@@ -6,9 +9,9 @@ export type Value =
   /** 不展开字段的对象，text 是 toString() */
   | { kind: 'object'; type: string; text: string }
   | { kind: 'error'; text: string }
-  | { kind: 'list'; type: string; text: string; size: number; items?: Value[] }
-  | { kind: 'bean'; type: string; text: string; fields?: [string, Value][]; /** 上级中已出现过同一个对象，不再展开 */ cycle?: boolean }
-  | { kind: 'map'; type: string; text: string; size: number; entries?: [Value, Value][] }
+  | { kind: 'list'; type: string; text: string; size: number; items?: Value[]; omitted?: string }
+  | { kind: 'bean'; type: string; text: string; fields?: [string, Value][]; /** 上级中已出现过同一个对象，不再展开 */ cycle?: boolean; omitted?: string }
+  | { kind: 'map'; type: string; text: string; size: number; entries?: [Value, Value][]; omitted?: string }
 
 /** 输入控件，由后端根据类型给出 */
 export type Editor =
@@ -31,6 +34,7 @@ export interface MBeanSummary {
 
 export interface AttributeInfo {
   name: string
+  /** 完整类名，数组写成 java.lang.String[]。显示时用 shortType 去掉包名 */
   type: string
   description: string
   readable: boolean
@@ -264,7 +268,7 @@ export interface Api {
   /** 某个属性的完整值。和操作返回值的限制相同：最多 10 层，每个集合最多 5000 项 */
   readValue(name: string, attribute: string): Promise<Value>
   setAttribute(name: string, attribute: string, input: Input): Promise<void>
-  /** signature 是参数类型列表，用于区分重载 */
+  /** signature 是参数类型列表，与 ParameterInfo.type 相同，用于区分重载 */
   invoke(name: string, operation: string, signature: string[], args: Input[]): Promise<InvokeResult>
   /** 返回订阅 id */
   subscribe(name: string): Promise<string>

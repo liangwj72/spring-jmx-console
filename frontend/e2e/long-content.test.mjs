@@ -1,12 +1,12 @@
 // 超长内容的滚动条
-import { BASE, dir, finish, launch, ok } from './common.mjs'
+import { BASE, dir, finish, isProblem, launch, ok } from './common.mjs'
 
 const b = await launch({ ignoreDefaultArgs: ['--hide-scrollbars'] })
 const p = await b.newPage({ viewport: { width: 1440, height: 900 } })
 p.setDefaultTimeout(5000)
 const logs = []
 p.on('pageerror', (e) => logs.push(String(e)))
-p.on('console', (m) => ['error', 'warning'].includes(m.type()) && logs.push(m.text()))
+p.on('console', (m) => isProblem(m) && logs.push(m.text()))
 const at = (n) => p.locator(`[data-attr="${n}"]`)
 await p.goto(BASE + '#/mbeans?name=' + encodeURIComponent('demo:type=UserService'))
 await at('LongLog').waitFor()

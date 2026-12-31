@@ -16,6 +16,7 @@ const MAX = 200
 const records = ref<NotificationRecord[]>([])
 const opened = ref<number | null>(null)
 const error = ref('')
+/** 请求期间不禁用按钮：禁用会让它失去焦点，之后按 Esc 就不能关闭抽屉 */
 const busy = ref(false)
 
 let id = ''
@@ -45,6 +46,7 @@ async function poll() {
   timer = setTimeout(poll, 2000)
 }
 async function toggle() {
+  if (busy.value) return
   busy.value = true
   error.value = ''
   try {
@@ -83,7 +85,7 @@ onBeforeUnmount(() => {
   <SideDrawer :open="open" title="通知" @close="emit('close')">
     <template #actions>
       <button type="button" :disabled="!records.length" @click="records = []">清空</button>
-      <button type="button" :class="{ primary: !subscribed }" :disabled="busy" @click="toggle">{{ subscribed ? '取消订阅' : '订阅' }}</button>
+      <button type="button" :class="{ primary: !subscribed }" :aria-disabled="busy" @click="toggle">{{ subscribed ? '取消订阅' : '订阅' }}</button>
     </template>
     <p v-if="error" class="error" role="alert">{{ error }}</p>
     <p v-if="!records.length" class="muted">

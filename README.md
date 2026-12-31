@@ -18,7 +18,8 @@ jconsole 是一个非常好用的工具，可以方便的查看虚拟机的各�
 
 | 目录                                   | 说明                                 |
 |----------------------------------------|--------------------------------------|
-| java-backend                           | 后端组件，最终交付的 jar，尚未开始   |
+| java-backend                           | 后端组件，最终交付的 jar             |
+| java-backend-test                      | 用各个 Spring Boot 版本测试组件      |
 | [frontend](frontend/README.md)         | Vue 前端，构建产物打包进后端 jar     |
 | [demo](demo/README.md)                 | 演示项目，像真实的主项目一样引入组件 |
 
@@ -26,9 +27,9 @@ jconsole 是一个非常好用的工具，可以方便的查看虚拟机的各�
 
 ## 快速开始
 
-> 后端正在重写，下面的命令目前不能用。可以先运行使用模拟数据的前端，见[前端说明](frontend/README.md)。
+> 正在开发：除接口记录外都已可使用。
 
-需要 JDK 17 和 Maven，在根目录执行：
+需要 JDK 17、Maven 和 Node.js 22.12 以上，在根目录执行：
 
 ```bash
 mvn clean package
@@ -38,6 +39,7 @@ java -jar demo/target/spring-jmx-console-demo-0.0.1-SNAPSHOT.jar
 启动后访问：
 
 - 演示项目：http://localhost:8080
+- 控制台：http://localhost:60080 ，账号 `admin`，密码 `demo-password`
 
 ## 在自己的项目中使用
 
@@ -55,8 +57,9 @@ spring-jmx-console:
 ```
 
 - `spring.jmx.enabled` 在 Spring Boot 中默认为 `false`。不开启时控制台仍能显示 JVM 的数据，但用 `@ManagedResource` 标注的 MBean 不会注册，也就无法查看
-- 没有设置密码时，控制台只在日志中说明原因，不影响主项目运行
+- 操作的参数名显示为 `p1` 时，编译主项目时要加 `-parameters`。使用 `spring-boot-starter-parent` 时默认已加
+- 没有设置密码，或引用的环境变量不存在时，控制台只在日志中说明原因，不影响主项目运行
 
 > 组件正在重新开发，以上为目标用法，目前还不能使用。
 
-根目录的 `pom.xml` 只负责一起构建 `java-backend` 和 `demo`，不是它们的 parent。
+根目录的 `pom.xml` 只负责一起构建各个模块，不是它们的 parent。

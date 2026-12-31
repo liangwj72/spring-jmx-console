@@ -27,3 +27,6 @@ export function duration(ms: number | null): string {
   if (h) return `${h} 小时 ${m} 分`
   return `${m} 分 ${Math.floor(ms / 1000) % 60} 秒`
 }
+
+/** 去掉类型中的包名：java.util.List 显示为 List */
+export const shortType = (type: string) => type.replace(/(?:[\w$]+\.)+/g, '')

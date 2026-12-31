@@ -1,9 +1,9 @@
 import { ref } from 'vue'
 import { ApiError, type Api } from './types'
-import { mockApi } from './mock'
+import { httpApi } from './http'
 
-// 后端完成后，在这里换成真实接口
-const backend: Api = mockApi
+// 用 --mode mock 启动时使用模拟后端。这个判断在构建时就能确定，所以模拟后端不会打包进 jar
+const backend: Api = import.meta.env.MODE === 'mock' ? (await import('./mock')).mockApi : httpApi
 
 /** 使用中登录过期，需要重新登录 */
 export const loginRequired = ref(false)

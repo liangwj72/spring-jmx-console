@@ -1,4 +1,5 @@
 import type { Editor, Input, Value } from './api/types'
+import { shortType } from './format'
 
 const EMPTY: Record<Exclude<Editor['kind'], 'enum' | 'list'>, string> = { text: '', number: '', boolean: 'false', datetime: '' }
 
@@ -18,7 +19,7 @@ export function inputFromValue(value: Value): Input {
 
 /** 提交前检查，返回错误信息；后端仍会再检查一次 */
 export function validate(input: Input, editor: Editor): string | null {
-  if (input === null) return editor.nullable ? null : `${editor.type} 不能是 null`
+  if (input === null) return editor.nullable ? null : `${shortType(editor.type)} 不能是 null`
   if (editor.kind === 'list') {
     for (const [i, item] of (input as Input[]).entries()) {
       const error = validate(item, editor.element)
@@ -28,9 +29,9 @@ export function validate(input: Input, editor: Editor): string | null {
   }
   const text = input as string
   if (editor.kind === 'number') {
-    const decimal = /^(double|float|java\.math\.BigDecimal)$/i.test(editor.type)
+    const decimal = /^(double|float|java\.lang\.(Double|Float)|java\.math\.BigDecimal)$/.test(editor.type)
     const ok = decimal ? text.trim() !== '' && !Number.isNaN(Number(text)) : /^[+-]?\d+$/.test(text)
-    if (!ok) return text === '' ? '请输入数字' : `“${text}” 不是有效的 ${editor.type}`
+    if (!ok) return text === '' ? '请输入数字' : `“${text}” 不是有效的 ${shortType(editor.type)}`
   }
   if (editor.kind === 'datetime' && text === '') return '请选择时间'
   return null

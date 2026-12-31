@@ -20,6 +20,7 @@ export function toJson(value: Value, indent = ''): string {
     case 'error':
       return note(`（读取失败）${value.text}`)
     case 'simple':
+      if (value.length !== undefined) return note(`${value.text}（共 ${value.length} 个字符，未显示完）`)
       if (NUMBER.test(value.type) && JSON_NUMBER.test(value.text)) return value.text
       if (/^(boolean|java\.lang\.Boolean)$/.test(value.type)) return value.text
       return note(value.text)
@@ -27,16 +28,16 @@ export function toJson(value: Value, indent = ''): string {
       return note(value.text)
     case 'bean':
       if (value.cycle) return note(`（循环引用）${value.text}`)
-      if (!value.fields) return note(`（层级太深，未展开）${value.text}`)
+      if (!value.fields) return note(`（${value.omitted ?? '层级太深，未展开'}）${value.text}`)
       return wrap('{', value.fields.map(([k, v]) => `${note(k)}: ${toJson(v, inner)}`), '}')
     case 'list': {
-      if (!value.items) return note(`（层级太深，未展开）${value.text}`)
+      if (!value.items) return note(`（${value.omitted ?? '层级太深，未展开'}）${value.text}`)
       const lines = value.items.map((v) => toJson(v, inner))
       if (value.size > lines.length) lines.push(note(`（共 ${value.size} 项，只显示前 ${lines.length} 项）`))
       return wrap('[', lines, ']')
     }
     case 'map': {
-      if (!value.entries) return note(`（层级太深，未展开）${value.text}`)
+      if (!value.entries) return note(`（${value.omitted ?? '层级太深，未展开'}）${value.text}`)
       const lines = value.entries.map(([k, v]) => `${note(k.text)}: ${toJson(v, inner)}`)
       if (value.size > lines.length) lines.push(`${note('（未显示完）')}: ${note(`共 ${value.size} 项，只显示前 ${lines.length} 项`)}`)
       return wrap('{', lines, '}')
@@ -47,6 +48,8 @@ export function toJson(value: Value, indent = ''): string {
 /** 是否有内容因为数量或层级限制没有返回 */
 export function isIncomplete(value: Value): boolean {
   switch (value.kind) {
+    case 'simple':
+      return value.length !== undefined
     case 'bean':
       return !value.cycle && (!value.fields || value.fields.some(([, v]) => isIncomplete(v)))
     case 'list':
@@ -90,5 +93,5 @@ export function describeResult(value: Value): { text: string; large: boolean; in
   if (value.kind === 'list' || value.kind === 'map' || value.kind === 'bean') return { text: toJson(value), large: true, incomplete: isIncomplete(value) }
   const formatted = value.kind === 'simple' ? formatJsonText(value.text) : null
   const text = formatted ?? value.text
-  return { text, large: formatted !== null || text.length > 200 || text.includes('\n'), incomplete: false }
+  return { text, large: formatted !== null || text.length > 200 || text.includes('\n'), incomplete: isIncomplete(value) }
 }

@@ -2,6 +2,7 @@
 import { computed, ref, shallowRef } from 'vue'
 import { api } from '../api'
 import type { Input, OperationInfo, Value } from '../api/types'
+import { shortType } from '../format'
 import { clock, emptyInput, messageOf, validate } from '../inputs'
 import { describeResult } from '../json'
 import { useCopy } from '../clipboard'
@@ -24,11 +25,12 @@ const result = shallowRef<{ time: Date; durationMs?: number; value?: Value; erro
 
 const unsupported = props.operation.parameters.filter((p) => !p.editor)
 const blocked = computed(() => {
-  if (unsupported.length) return `不能执行：参数 ${unsupported.map((p) => `${p.name}（${p.type}）`).join('、')} 的类型无法在页面上输入`
+  if (unsupported.length) return `不能执行：参数 ${unsupported.map((p) => `${p.name}（${shortType(p.type)}）`).join('、')} 的类型无法在页面上输入`
   return props.readOnly ? '当前是只读模式，不能执行操作' : ''
 })
 
-const signature = `${props.operation.name}(${props.operation.parameters.map((p) => p.type).join(', ')})`
+const shortTypes = props.operation.parameters.map((p) => shortType(p.type))
+const signature = `${props.operation.name}(${shortTypes.join(', ')})`
 const output = computed(() => (result.value?.value ? describeResult(result.value.value) : null))
 const dialogOpen = ref(false)
 const { label: copyLabel, copy } = useCopy('复制')
@@ -60,11 +62,11 @@ async function submit() {
 </script>
 
 <template>
-  <div class="op" :data-op="operation.name + '(' + operation.parameters.map((p) => p.type).join() + ')'">
+  <div class="op" :data-op="operation.name + '(' + shortTypes.join() + ')'">
     <button type="button" class="op-head" :aria-expanded="open" @click="open = !open">
       <span class="arrow">{{ open ? '▼' : '▶' }}</span>
       <span>
-        <strong>{{ operation.name }}</strong><span class="muted">({{ operation.parameters.map((p) => p.type).join(', ') }}) : {{ operation.returnType }}</span>
+        <strong>{{ operation.name }}</strong><span class="muted">({{ shortTypes.join(', ') }}) : {{ shortType(operation.returnType) }}</span>
         <small v-if="operation.description">{{ operation.description }}</small>
       </span>
       <span v-if="unsupported.length" class="muted">不能执行</span>
@@ -75,11 +77,11 @@ async function submit() {
       <div v-for="(p, i) in operation.parameters" :key="i" class="param">
         <div class="param-name">
           <strong>{{ p.name }}</strong>
-          <small>{{ p.type }}<template v-if="p.description"> · {{ p.description }}</template></small>
+          <small :title="p.type">{{ shortType(p.type) }}<template v-if="p.description"> · {{ p.description }}</template></small>
         </div>
         <div>
           <ValueInput v-if="p.editor" :model-value="args[i]" :editor="p.editor" :label="p.name" @update:model-value="setArg(i, $event)" />
-          <span v-else class="muted">{{ p.type }} 类型无法输入</span>
+          <span v-else class="muted">{{ shortType(p.type) }} 类型无法输入</span>
           <p v-if="errors[i]" class="error" role="alert">{{ errors[i] }}</p>
         </div>
       </div>

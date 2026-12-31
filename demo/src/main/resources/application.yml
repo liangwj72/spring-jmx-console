@@ -1,6 +1,8 @@
 spring:
    application:
       name: demo-web-app
+   jmx:
+      enabled: true # 必须开启，否则控制台中看不到项目自己的 MBean
 
 # 服务器配置
 server:
@@ -11,7 +13,9 @@ server:
 # Spring JMX Console 配置
 spring-jmx-console:
     port: ${JMX_CONSOLE_PORT:60080}
-    context-path: ${JMX_CONSOLE_CONTEXT_PATH:}
+    address: 127.0.0.1 # 演示用的密码是公开的，所以只允许本机访问
+    username: admin
+    password: ${JMX_CONSOLE_PASSWORD:demo-password}
 
 # 日志配置
 logging:

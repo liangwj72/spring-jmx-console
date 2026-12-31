@@ -1,8 +1,6 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, defineAsyncComponent, onMounted, ref, watch } from 'vue'
 import { api, loginRequired } from './api'
-import { mockSession } from './api/mock'
-import { MOCK_PASSWORD, MOCK_USER, expireLogin } from './api/mock-login'
 import { ApiError, type MBeanSummary, type Session } from './api/types'
 import { messageOf } from './inputs'
 import LoginDialog from './components/LoginDialog.vue'
@@ -13,6 +11,9 @@ import MemoryPage from './components/MemoryPage.vue'
 import OverviewPage from './components/OverviewPage.vue'
 import RequestPage from './components/RequestPage.vue'
 import ThreadPage from './components/ThreadPage.vue'
+
+/** 只在使用模拟数据时存在 */
+const MockMenu = import.meta.env.MODE === 'mock' ? defineAsyncComponent(() => import('./components/MockMenu.vue')) : null
 
 const session = ref<Session>()
 /** 没有登录。地址不变，登录后直接显示原来要打开的页面 */
@@ -86,16 +87,6 @@ async function logout() {
     error.value = `退出失败：${messageOf(e)}`
   }
 }
-
-function demoRequestLog() {
-  mockSession.requestLogUnavailable = mockSession.requestLogUnavailable ? null : '配置中已关闭接口记录（spring-jmx-console.request-log.enabled=false）'
-  load()
-}
-// 仅用于演示：切换模拟后端的状态
-function demoToggle(key: 'readOnly' | 'springJmxEnabled') {
-  mockSession[key] = !mockSession[key]
-  load()
-}
 </script>
 
 <template>
@@ -110,13 +101,7 @@ function demoToggle(key: 'readOnly' | 'springJmxEnabled') {
       <span v-if="session.readOnly" class="tag">只读模式</span>
     </template>
     <span class="spacer" />
-    <details v-if="session" class="demo">
-      <summary>模拟数据</summary>
-      <label><input type="checkbox" :checked="session.readOnly" @change="demoToggle('readOnly')" />只读模式</label>
-      <label><input type="checkbox" :checked="!session.springJmxEnabled" @change="demoToggle('springJmxEnabled')" />未开启 JMX</label>
-      <label><input type="checkbox" :checked="!!session.requestLogUnavailable" @change="demoRequestLog" />关闭接口记录</label>
-      <button type="button" @click="expireLogin">让登录过期</button>
-    </details>
+    <component :is="MockMenu" v-if="MockMenu && session" @change="load" />
     <template v-if="session">
       <span class="muted">{{ session.user }}</span>
       <button type="button" @click="logout">退出</button>
@@ -130,7 +115,7 @@ function demoToggle(key: 'readOnly' | 'springJmxEnabled') {
     <section class="card">
       <h1>登录</h1>
       <LoginForm @done="load" />
-      <p class="muted">模拟数据的账号和密码：{{ MOCK_USER }} / {{ MOCK_PASSWORD }}</p>
+      <p v-if="MockMenu" class="muted">模拟数据的账号和密码：admin / admin</p>
     </section>
   </main>
   <main v-else-if="session">

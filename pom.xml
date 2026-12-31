@@ -11,6 +11,7 @@
 
     <modules>
         <module>java-backend</module>
+        <module>java-backend-test</module>
         <module>demo</module>
     </modules>
 

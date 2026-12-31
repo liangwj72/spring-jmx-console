@@ -2,7 +2,9 @@
 import { computed, onBeforeUnmount, reactive, ref, watch } from 'vue'
 import { api, loginRequired } from '../api'
 import type { AttributeInfo, Input, MBeanDetail, Value } from '../api/types'
+import { shortType } from '../format'
 import { clock, inputFromValue, messageOf, validate } from '../inputs'
+import { isIncomplete } from '../json'
 import ValueInput from './ValueInput.vue'
 import ValueText from './ValueText.vue'
 import ValueView from './ValueView.vue'
@@ -113,8 +115,9 @@ function toggle(name: string) {
 async function startEdit(a: AttributeInfo) {
   try {
     const value = await api.readValue(props.mbean.name, a.name)
-    if (value.kind === 'list' && value.size > (value.items?.length ?? 0)) {
-      loadError.value = `${a.name} 有 ${value.size} 项，数量太多，不能在页面上编辑`
+    // 提交不完整的内容会丢失其余部分
+    if (isIncomplete(value)) {
+      loadError.value = `${a.name} 的内容太多，没有完整读取，不能在页面上编辑`
       return
     }
     editing[a.name] = { input: inputFromValue(value), original: JSON.stringify(value), busy: false }
@@ -192,7 +195,7 @@ read()
         <div class="attr-row">
           <div class="attr-name" :title="a.description">
             <strong>{{ a.name }}</strong>
-            <small>{{ a.type }}<template v-if="a.description"> · {{ a.description }}</template></small>
+            <small :title="a.type">{{ shortType(a.type) }}<template v-if="a.description"> · {{ a.description }}</template></small>
           </div>
           <div class="attr-value">
             <template v-if="!a.readable"><span class="muted">只写，不可读</span></template>

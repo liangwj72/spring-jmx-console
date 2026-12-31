@@ -1,4 +1,7 @@
-/** 模拟后端：数据是活的，执行操作会真正改变属性 */
+/**
+ * 模拟后端：数据是活的，执行操作会真正改变属性。
+ * demo 开头的 MBean 与演示项目 demo/src/main/java/demo/mbean 中的相同，两边运行同样的浏览器测试，修改时要一起改
+ */
 import {
   SUMMARY_LENGTH,
   type AttributeInfo,
@@ -251,7 +254,7 @@ const removeUser = (name: string) => {
   return s.users.length < before
 }
 
-define('demo:type=UserService', 'demo.api.UserService', '用户服务，包含各种类型的属性')
+define('demo:type=UserService', 'demo.mbean.UserService', '用户服务，包含各种类型的属性')
   .notifies('demo.user.added', '用 addUser(String, int) 添加用户后发出')
   .attr('UserCount', 'int', '用户数量', () => int(s.users.length))
   .attr('Users', 'List', '所有用户', () => s.users)
@@ -261,7 +264,7 @@ define('demo:type=UserService', 'demo.api.UserService', '用户服务，包含�
   .attr('Level', 'Level', '级别', () => s.level, (v) => (s.level = v))
   .attr('ResetAt', 'Date', '上次重置时间', () => s.resetAt, (v) => (s.resetAt = v))
   .attr('Ports', 'int[]', '端口，数组', () => s.ports, (v) => (s.ports = v))
-  .attr('Tags', 'List<String>', '标签，元素类型已知的列表', () => s.tags, (v) => (s.tags = v))
+  .attr('Tags', 'String[]', '标签，数组', () => s.tags, (v) => (s.tags = v))
   .attr('Ids', 'List', 'Spring 暴露的 List<Long>，元素类型未知', () => s.ids, (v) => (s.ids = v))
   .attr('Admin', 'User', '管理员', () => s.users[0] ?? null, () => {})
   .attr('Scores', 'Map', '成绩', () => s.scores, () => {})
@@ -294,7 +297,7 @@ define('demo:type=UserService', 'demo.api.UserService', '用户服务，包含�
   .op('findUsers', 'List', '查询年龄不小于指定值的用户', ['minAge:int:最小年龄', 'level:Level:级别'], (min: Simple) =>
     s.users.filter((u) => Number((u.fields.age as Simple).text) >= Number(min.text)),
   )
-  .op('getAdmin', 'User', '返回一个对象', [], () => s.users[0] ?? null)
+  .op('findAdmin', 'User', '返回一个对象', [], () => s.users[0] ?? null)
   .op('exportOrders', 'List', '返回很长的列表，超过 5000 条时会被截断', ['count:int:数量'], (count: Simple) =>
     Array.from({ length: Math.min(Number(count.text), 20000) }, (_, i) =>
       new Bean('Order', {
@@ -310,7 +313,7 @@ define('demo:type=UserService', 'demo.api.UserService', '用户服务，包含�
       s.users = [...s.users, ...Array.from({ length: Math.min(Number(count.text), 500) }, (_, i) => user(`导入${i + 1}`, 20))]
     }, 1000)
   })
-  .op('setTags', 'void', '参数是列表', ['tags:List<String>:标签'], (v) => {
+  .op('replaceTags', 'void', '参数是列表', ['tags:String[]:标签'], (v) => {
     s.tags = v
   })
   .op('reset', 'void', '清空用户并记录时间', [], () => {
@@ -327,8 +330,15 @@ define('demo:type=UserService', 'demo.api.UserService', '用户服务，包含�
   .op('saveUsers', 'void', '参数类型无法输入', ['users:List:用户列表'], () => {})
   .op('updateUser', 'boolean', '参数是对象', ['id:int:编号', 'user:User:用户'], () => true)
 
+const settings = { names: ['北京', '上海'] as unknown, level: new Simple('Level', 'NORMAL') as unknown, ratio: new Simple('double', '0.5') as unknown }
+define('demo:type=Settings', 'demo.mbean.Settings', '')
+  .attr('Names', 'String[]', '', () => settings.names, (v) => (settings.names = v))
+  .attr('Level', 'Level', '', () => settings.level, (v) => (settings.level = v))
+  .attr('Ratio', 'double', '', () => settings.ratio, (v) => (settings.ratio = v))
+  .attr('Limits', 'Map', '', () => new Map([['max', int(5)]]), () => {})
+
 const cache = { size: 128, hits: 1024 }
-const manager = define('demo:type=CacheManager,name=main', 'demo.api.CacheManager', '有 30 多个操作的 MBean')
+const manager = define('demo:type=CacheManager,name=main', 'demo.mbean.CacheManager', '有 30 多个操作的 MBean')
   .attr('Size', 'int', '缓存数量', () => int(cache.size))
   .attr('Hits', 'long', '命中次数，每次读取都会变化', () => long((cache.hits += 7)))
   .op('clearAll', 'void', '清空缓存', [], () => {
@@ -337,6 +347,11 @@ const manager = define('demo:type=CacheManager,name=main', 'demo.api.CacheManage
 for (let i = 1; i <= 32; i++) {
   manager.op(`warmUpRegion${i}`, 'int', `预热分区 ${i}`, ['size:int:数量'], (n: Simple) => int((cache.size += Number(n.text))))
 }
+
+define('demo:type=ThreadDemo', 'demo.mbean.ThreadDemo', '制造死锁和 CPU 占用，用来查看线程页面')
+  .op('monitorDeadlock', 'void', '用 synchronized 制造一组死锁，重启后才能恢复', [], () => {})
+  .op('lockDeadlock', 'void', '用 ReentrantLock 制造一组死锁，重启后才能恢复', [], () => {})
+  .op('burnCpu', 'void', '启动一个占满一个核心的线程', ['seconds:int:持续的秒数，最多 60'], () => {})
 
 const usage = (used: number, max = 6442450944) =>
   new Bean('MemoryUsage', { init: long(402653184), used: long(used), committed: long(83886080), max: long(max) })

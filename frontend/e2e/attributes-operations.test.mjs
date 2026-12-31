@@ -1,11 +1,11 @@
 // 属性显示、编辑、变化标记和操作执行
-import { BASE, demo, dir, finish, launch, ok, step } from './common.mjs'
+import { BASE, DEMO, demo, dir, finish, isProblem, launch, ok, step } from './common.mjs'
 
 const b = await launch()
 const p = await b.newPage({ viewport: { width: 1440, height: 900 } })
 p.setDefaultTimeout(6000)
 const logs = []
-p.on('console', (m) => ['error', 'warning'].includes(m.type()) && logs.push(m.text()))
+p.on('console', (m) => isProblem(m) && logs.push(m.text()))
 p.on('pageerror', (e) => logs.push(String(e)))
 
 const at = (n) => p.locator(`[data-attr="${n}"]`),
@@ -108,7 +108,7 @@ await step('编辑', async () => {
 })
 await step('冲突', async () => {
   await at('Tags').getByRole('button', { name: '编辑' }).click()
-  const o = op('setTags(List<String>)')
+  const o = op('replaceTags(String[])')
   await o.locator('.op-head').click()
   await o.getByRole('button', { name: '执行', exact: true }).click()
   await o.getByRole('button', { name: '确定执行' }).click()
@@ -128,7 +128,32 @@ await step('只看变化', async () => {
   ok('只看变化过滤', (await p.locator('.attr').count()) < 5, String(await p.locator('.attr').count()))
   await p.getByLabel('只看变化').uncheck()
 })
-await step('只读和未开启', async () => {
+await step('MXBean', async () => {
+  await p.goto(BASE + '#/mbeans?name=' + encodeURIComponent('demo:type=Settings'))
+  await at('Limits').getByText('Map · 1 项').waitFor()
+  ok('Map 不可编辑', (await at('Limits').innerText()).includes('不可编辑'))
+  await at('Names').getByRole('button', { name: '编辑' }).click()
+  await at('Names').getByText('添加一项').click()
+  await at('Names').locator('textarea').last().fill('广州')
+  await at('Names').getByRole('button', { name: '提交' }).click()
+  await at('Names').getByText('3 项：北京, 上海, 广州').waitFor()
+  ok('元素类型已知的列表可编辑', true)
+  await at('Level').getByRole('button', { name: '编辑' }).click()
+  await at('Level').getByRole('combobox').selectOption('HIGH')
+  await at('Level').getByRole('button', { name: '提交' }).click()
+  await at('Level').getByText('原值：NORMAL').waitFor()
+  ok('枚举', true)
+  await at('Ratio').getByRole('button', { name: '编辑' }).click()
+  await at('Ratio').getByLabel('Ratio').fill('0.75')
+  await at('Ratio').getByRole('button', { name: '提交' }).click()
+  await at('Ratio').getByText('原值：0.5').waitFor()
+  ok('小数', true)
+  await p.goto(BASE + '#/mbeans?name=' + encodeURIComponent('demo:type=UserService'))
+  await at('Enabled').waitFor()
+})
+// 演示项目的这些设置来自配置文件，不能在页面上切换
+if (!DEMO)
+  await step('只读和未开启', async () => {
   await demo(p, '只读模式')
   await p.locator('.tag').waitFor()
   ok('只读禁用编辑', await at('Enabled').getByRole('button', { name: '编辑' }).isDisabled())

@@ -1,5 +1,5 @@
 // JSON 显示和复制
-import { BASE, dir, finish, launch, ok } from './common.mjs'
+import { BASE, dir, finish, isProblem, launch, ok } from './common.mjs'
 
 const b = await launch()
 const c = await b.newContext({
@@ -10,7 +10,7 @@ const p = await c.newPage()
 p.setDefaultTimeout(5000)
 const logs = []
 p.on('pageerror', (e) => logs.push(String(e)))
-p.on('console', (m) => ['error', 'warning'].includes(m.type()) && logs.push(m.text()))
+p.on('console', (m) => isProblem(m) && logs.push(m.text()))
 const at = (n) => p.locator(`[data-attr="${n}"]`)
 const open = async (n) => {
   await at(n).locator('button.summary').first().click()

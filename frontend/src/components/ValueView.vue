@@ -12,10 +12,8 @@ const long = computed(() => props.value.text.length > 60 || props.value.text.inc
 </script>
 
 <template>
-  <template v-if="composite">
-    <p v-if="isIncomplete(value)" class="error">内容太多或层级太深，下面不是完整内容，缺少的位置有“（…）”说明。</p>
-    <TextView :text="toJson(value)" label="JSON 内容" :wrap="false" />
-  </template>
+  <p v-if="isIncomplete(value)" class="error">内容太多或层级太深，下面不是完整内容{{ composite ? '，缺少的位置有“（…）”说明' : '' }}。</p>
+  <TextView v-if="composite" :text="toJson(value)" label="JSON 内容" :wrap="false" />
   <TextView v-else-if="long" :text="value.text" label="文本内容" wrap />
   <p v-else><ValueText :value="value" /></p>
 </template>

@@ -1,7 +1,5 @@
 # Spring JMX Console 演示项目
 
-> 目前不能构建：代码仍依赖旧组件的类，要等 `java-backend` 重写后再调整。下面的 JMX Console 接口文档地址和 `Forever` 对 60080 端口的请求也属于旧方案。
-
 一个普通的 Spring Boot Web 应用，通过 Maven 依赖引入 `java-backend`。它有两个用途：
 
 - 作为接入示例
@@ -9,7 +7,7 @@
 
 ## 运行
 
-需要 JDK 17 和 Maven，在**仓库根目录**执行，会同时构建组件和演示项目：
+需要 JDK 17、Maven 和 Node.js 22.12 以上，在**仓库根目录**执行，会同时构建组件和演示项目：
 
 ```bash
 mvn clean package
@@ -23,7 +21,7 @@ java -jar demo/target/spring-jmx-console-demo-0.0.1-SNAPSHOT.jar
 | http://localhost:8080 | 演示项目首页 |
 | http://localhost:8080/api/demo | 演示接口 |
 | http://localhost:8080/swagger-ui/index.html | 演示项目的接口文档 |
-| http://localhost:60080/swagger-ui/index.html | JMX Console 的接口文档 |
+| http://localhost:60080 | JMX 控制台，只允许本机访问，账号 `admin`，密码 `demo-password` |
 
 端口被占用时，用环境变量修改：
 
@@ -34,11 +32,13 @@ HTTP_PORT=18080 JMX_CONSOLE_PORT=16080 java -jar demo/target/spring-jmx-console-
 ## 代码说明
 
 - `demo.Application`：启动类
-- `demo.api`：演示接口和演示 MBean
-- `demo.tests`：启动后自动执行的测试器。默认的 `Forever` 会请求两个端口的 `/v3/api-docs`，然后保持运行。新增测试器时继承 `BaseTester`，启动时把类名作为第一个参数传入
+- `demo.api`：演示接口
+- `demo.mbean`：演示 MBean，三种写法各一个：`UserService` 用 Spring 注解，`Settings` 实现 `MXBean` 接口，`CacheManager` 实现 `DynamicMBean`。另有 `ThreadDemo`，可以在控制台中执行它的操作来制造死锁和 CPU 占用
+
+`demo.mbean` 的名称和初始数据与前端的模拟后端相同，前端的浏览器测试会用它们检查真实后端（`npm run e2e:demo`），修改时要一起改 `frontend/src/api/mock.ts`。
+- `application-no-jmx-console.yml`：不启用控制台的例子，启动时加上 `--spring.profiles.active=no-jmx-console`
 
 ## 待完成
 
 - `/api/demo` 接收 `message` 参数，返回 `输入内容是: ` 加上 `message`
-- `DemoMBean` 目前是空的，需要添加读写属性、只读属性和操作
-- `application-no-jmx-console.yml` 用于演示不启用组件的情况，但目前会启动失败：`ServerStartedListener` 和 `BaseTester` 强制依赖了组件的 Bean
+- 慢接口

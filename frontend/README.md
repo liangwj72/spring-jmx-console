@@ -2,7 +2,7 @@
 
 JMX Console 的 Web 界面，使用 Vue 3、TypeScript 和 Vite。
 
-已完成全部页面，使用模拟数据，不需要启动后端。登录的账号和密码都是 `admin`。界面设计见[概览、内存、线程页面设计](../docs/JVM页面设计.md)、[MBean 界面设计](../docs/MBean界面设计.md)和[接口记录页面设计](../docs/接口记录页面设计.md)。
+已完成全部页面。开发时默认使用模拟数据，不需要启动后端，登录的账号和密码都是 `admin`。界面设计见[概览、内存、线程页面设计](../docs/JVM页面设计.md)、[MBean 界面设计](../docs/MBean界面设计.md)和[接口记录页面设计](../docs/接口记录页面设计.md)。
 
 ## 开发
 
@@ -10,9 +10,11 @@ JMX Console 的 Web 界面，使用 Vue 3、TypeScript 和 Vite。
 
 ```bash
 npm install
-npm run dev     # 启动后访问 http://localhost:5173
-npm run build   # 类型检查并构建到 dist/
-npm run e2e     # 浏览器测试，会自动启动临时的开发服务器
+npm run dev       # 使用模拟数据，启动后访问 http://localhost:5173
+npm run dev:demo  # 连接正在运行的 demo，默认地址 http://127.0.0.1:60080，可用环境变量 JMX_CONSOLE_URL 修改
+npm run build     # 类型检查并构建到 dist/，不包含模拟数据
+npm run e2e       # 浏览器测试，会自动启动使用模拟数据的开发服务器
+npm run e2e:demo  # 用真实的 demo 运行 MBean 和 JVM 状态的测试，要先在根目录执行 mvn clean package
 ```
 
 浏览器测试在 `e2e/`，需要本机安装 Chrome。只运行其中几个：`npm run e2e -- list json`。截图保存在 `e2e/screenshots/`。
@@ -20,6 +22,7 @@ npm run e2e     # 浏览器测试，会自动启动临时的开发服务器
 ## 代码说明
 
 - `src/api/types.ts`：前后端之间的数据格式，后端按它实现
+- `src/api/http.ts`：真实接口
 - `src/api/mock.ts`：模拟后端，执行操作会真正改变属性
 - `src/api/mock-jvm.ts`：模拟的 JVM 状态，包含 24 小时的采样、一组死锁和会结束的线程
 - `src/api/mock-requests.ts`：模拟的接口记录，会陆续增加
@@ -28,7 +31,7 @@ npm run e2e     # 浏览器测试，会自动启动临时的开发服务器
 - `src/polling.ts`：自动刷新，以及各页共用的时间范围和刷新间隔
 - `src/components/`：界面组件，没有使用 UI 组件库
 
-页面右上角的“模拟数据”选项仅用于演示，接入后端后删除。
+页面右上角的“模拟数据”菜单（`MockMenu.vue`）只在使用模拟数据时出现。
 
 ## 与后端的关系
 
