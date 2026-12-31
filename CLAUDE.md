@@ -54,7 +54,7 @@ npm run e2e      # 浏览器测试，需要本机安装 Chrome；可指定名字
 - 用 `ManagementFactory.getPlatformMBeanServer()`，不注入 Spring 的 `MBeanServer`，它默认不存在
 - MBean 返回的 bean 通过 getter 读取字段
 - 没有配置密码时控制台不启动，只记日志
-- 默认监听所有 IP，方便通过 ingress 访问，可用 `address` 限制
+- 默认监听所有 IP，可用 `address` 限制。k8s 中不通过 Service 或 ingress 暴露，否则不知道看的是哪个 Pod
 - Maven 构建时自动调用 npm 构建前端，可用参数跳过；另建测试模块，用参数切换 Boot 版本
 - 一次返回的内容最多 5 MB，超出后停止展开并写明原因
 - 不自动开启 `spring.jmx.enabled`，只在 MBean 页面提示需要设置 `spring.jmx.enabled=true`
