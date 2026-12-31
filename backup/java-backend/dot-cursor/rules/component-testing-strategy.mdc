@@ -1,6 +1,6 @@
 ---
 description: 组件测试策略和集成验证
-globs: src/test/**/*.java,src/test/**/*.yml
+globs: ../demo/**/*.java,../demo/**/*.yml
 ---
 
 # 组件测试策略
@@ -8,11 +8,11 @@ globs: src/test/**/*.java,src/test/**/*.yml
 ## 测试项目结构
 
 ### 模拟主项目环境
-测试代码位于`src/test/java/demo`，模拟一个使用JMX Console组件的主项目：
+测试代码位于`../demo/src/main/java/demo`，模拟一个使用JMX Console组件的主项目：
 
-- [Application.java](mdc:src/test/java/demo/Application.java) - 主应用程序
-- [DemoController.java](mdc:src/test/java/demo/DemoController.java) - 主项目的Controller
-- [OpenApiConfig.java](mdc:src/test/java/demo/OpenApiConfig.java) - 主项目的OpenAPI配置
+- [Application.java](mdc:../demo/src/main/java/demo/Application.java) - 主应用程序
+- [DemoController.java](mdc:../demo/src/main/java/demo/DemoController.java) - 主项目的Controller
+- [OpenApiConfig.java](mdc:../demo/src/main/java/demo/OpenApiConfig.java) - 主项目的OpenAPI配置
 
 ### 集成测试要点
 
@@ -49,7 +49,9 @@ spring-jmx-console:
 #### 正常启动测试
 ```bash
 # 应用正常启动，无Bean冲突
-mvn exec:java -Dexec.mainClass="demo.Application" -Dexec.classpathScope="test"
+# 在仓库根目录执行
+mvn clean package
+java -jar demo/target/spring-jmx-console-demo-0.0.1-SNAPSHOT.jar
 ```
 
 #### API文档访问测试

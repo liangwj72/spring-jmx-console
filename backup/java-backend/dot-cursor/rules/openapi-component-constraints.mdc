@@ -73,7 +73,7 @@ public class OpenApiController {
 ## 文件引用
 - 主要实现：[OpenApiController.java](mdc:src/main/java/com/liangwj/spring/jmxConsole/controllers/OpenApiController.java)
 - 配置类：[MyWebConfiguration.java](mdc:src/main/java/com/liangwj/spring/jmxConsole/config/MyWebConfiguration.java)
-- 测试应用：[Application.java](mdc:src/test/java/demo/Application.java)
+- 测试应用：[Application.java](mdc:../demo/src/main/java/demo/Application.java)
 
 ## 测试验证
 - 组件启动后`/v3/api-docs`应返回完整的OpenAPI JSON

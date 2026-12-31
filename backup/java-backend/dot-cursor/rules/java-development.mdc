@@ -22,7 +22,7 @@ description: Java开发规范和最佳实践
 - 主包：`com.liangwj.spring.jmxConsole`
 - 测试包：`demo`
 - 配置类放在主包下
-- 测试类放在`src/test/java/demo`目录
+- 测试类放在`../demo/src/main/java/demo`目录
 
 ## 依赖管理
 - 使用Maven管理依赖

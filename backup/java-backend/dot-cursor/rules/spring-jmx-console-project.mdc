@@ -11,7 +11,7 @@ description: Spring JMX Console项目结构和开发指南
 ## 项目结构
 - 主包名：`com.liangwj.spring.jmxConsole`
 - 配置类：[JmxConsoleProperties.java](mdc:src/main/java/com/liangwj/spring/jmxConsole/JmxConsoleProperties.java)
-- 测试演示：[Application.java](mdc:src/test/java/demo/Application.java)
+- 测试演示：[Application.java](mdc:../demo/src/main/java/demo/Application.java)
 
 ## 核心组件
 1. **JmxConsoleProperties** - 配置属性类，对应`spring-jmx-console`配置前缀
@@ -31,5 +31,5 @@ spring-jmx-console:
 ## 开发规范
 - 使用Java 17
 - 遵循Spring Boot自动配置模式
-- 测试用例在`src/test/java/demo`目录下
+- 测试用例在`../demo/src/main/java/demo`目录下
 - 组件通过`META-INF/spring/imports`定义启动类
